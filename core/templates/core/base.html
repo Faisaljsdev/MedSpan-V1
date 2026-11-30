@@ -1,0 +1,64 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MedSpan{% endblock %} · MedSpan</title>
+  <link rel="icon" href="{% static 'core/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'core/site.css' %}">
+  <script src="{% static 'core/site.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="prototype-bar">Prototype with synthetic data. Nothing here is real medical advice or a real provider.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'core/favicon.svg' %}" alt="" width="30" height="30">
+        <span>MedSpan</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="{% url 'search' %}" class="{% if request.resolver_match.url_name == 'search' %}active{% endif %}">Find care</a>
+        {% if user.is_authenticated and not user.is_staff %}
+          <a href="{% url 'portal' %}" class="nav-portal {% if request.resolver_match.url_name == 'portal' %}active{% endif %}">
+            My requests
+            {% if patient_unread %}<span class="badge" aria-label="{{ patient_unread }} new updates">{{ patient_unread }}</span>{% endif %}
+          </a>
+          <details class="user-menu">
+            <summary><span class="avatar">{{ user.first_name|first|default:user.email|first|upper }}</span><span class="user-name">{{ user.first_name|default:user.email }}</span></summary>
+            <div class="user-menu-panel">
+              <p class="muted small">{{ user.email }}</p>
+              <a href="{% url 'portal' %}">My requests</a>
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="link-btn">Sign out</button></form>
+            </div>
+          </details>
+        {% elif user.is_authenticated and user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="btn btn-sm">Open console</a>
+        {% else %}
+          <a href="{% url 'login' %}">Sign in</a>
+          <a href="{% url 'signup' %}" class="btn btn-sm btn-primary">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="toasts" role="status">
+      {% for message in messages %}<div class="toast toast-{{ message.tags }}">{{ message }}<button type="button" class="toast-close" aria-label="Dismiss">×</button></div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main-content" class="container main page-enter" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>MedSpan shows <strong>potential</strong> matches between a care need and published provider capacity. It is not a clinical recommendation and does not book treatment. A provider must always assess the patient.</p>
+      <p class="muted small">Are you a hospital? <a href="{% url 'admin:index' %}">Provider console</a></p>
+    </div>
+  </footer>
+</body>
+</html>

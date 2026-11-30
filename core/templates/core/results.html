@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% block title %}Potential matches{% endblock %}
+{% block content %}
+<div class="page-head">
+  <a class="back" href="{% url 'search' %}">← New search</a>
+  <h1>Potential matches</h1>
+  {% include "core/_need_summary.html" %}
+</div>
+
+<div class="banner">
+  <strong>These are potential matches, not recommendations or appointments.</strong>
+  Each provider must review the patient's case before anything is confirmed. Data shown is what providers published; check the flags.
+</div>
+
+<div data-results-url="{% url 'results' need.reference %}?partial=1" aria-live="polite">
+  <div class="matching card">
+    <div class="pulse-dot" aria-hidden="true"></div>
+    <div>
+      <p class="matching-title">Comparing your need with {{ candidate_count }} published offer{{ candidate_count|pluralize }}…</p>
+      <ol class="match-steps">
+        <li>Checking must-haves</li>
+        <li>Scoring your preferences</li>
+        <li>Flagging stale or unverified data</li>
+      </ol>
+    </div>
+  </div>
+  {% for i in "123" %}
+    <div class="skeleton-card card" aria-hidden="true">
+      <div class="sk-row"><div class="sk sk-title"></div><div class="sk sk-score"></div></div>
+      <div class="sk sk-line w-40"></div>
+      <div class="sk-grid"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+      <div class="sk sk-line w-80"></div>
+      <div class="sk sk-line w-60"></div>
+    </div>
+  {% endfor %}
+  <noscript><p><a class="btn" href="{% url 'results' need.reference %}?partial=1">Show matches</a></p></noscript>
+</div>
+{% endblock %}

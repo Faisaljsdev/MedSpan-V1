@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MedSpan | Technical note</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #172f37; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.36; }
+.page { width: 210mm; height: 297mm; padding: 15mm 16mm 15mm; position: relative; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.page + .page { font-size: 9.7pt; line-height: 1.3; }
+.eyebrow { color: #08756b; text-transform: uppercase; font-size: 8pt; font-weight: 700; letter-spacing: 1.3px; }
+h1 { font-size: 25pt; letter-spacing: -.7px; margin: 4px 0 5px; }
+.subtitle { color: #4d6570; font-size: 10.4pt; margin: 0 0 12px; }
+h2 { color: #086d65; font-size: 12pt; margin: 13px 0 5px; }
+p { margin: 0 0 7px; }
+.band { background: #eaf5f2; border-left: 3px solid #08756b; padding: 9px 11px; margin: 10px 0; }
+.diagram { width: 100%; display: block; margin: 8px 0 6px; }
+.caption { font-size: 8.4pt; color: #4d6570; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+ul { margin: 4px 0 7px; padding-left: 15px; }
+li { margin: 0 0 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 9.2pt; margin: 6px 0 8px; }
+th { background: #eaf5f2; color: #174d48; text-align: left; }
+th, td { padding: 7px 8px; border-bottom: 1px solid #d9e5e5; vertical-align: top; }
+.footer { position: absolute; bottom: 9mm; left: 16mm; right: 16mm; display: flex; justify-content: space-between; border-top: 1px solid #cbdcdd; padding-top: 5px; font-size: 8pt; color: #526b74; }
+.small { font-size: 9.2pt; }
+.page + .page h2 { margin-top: 10px; }
+.page + .page th, .page + .page td { padding: 5px 8px; }
+.page + .page p { margin-bottom: 6px; }
+</style></head><body>
+<section class="page">
+<div class="eyebrow">MedSpan / Founding CTO case study</div>
+<h1>Capacity discovery, with uncertainty visible</h1>
+<p class="subtitle">Technical note | Synthetic-data prototype</p>
+<div class="band"><b>Pilot decision:</b> start with a patient or authorized referrer discovering published elective knee-replacement capacity, then requesting information. A provider assesses suitability and proposes a next step. A match is neither medical advice nor a confirmed appointment.</div>
+<h2>1. Chosen journey and assumptions</h2>
+<p>Search is anonymous. The patient selects a procedure, country, clinical requirements, travel/date limits and optional budget/languages. Results explain eligible, needs-checks and excluded candidates. Sending a request requires an account and consent to share with one provider. Provider staff reply in their scoped console; the patient follows progress in a private portal.</p>
+<p>Assumptions to validate: self-paying patients can describe an initial need; providers can maintain a small capacity feed and respond; transparent uncertainty supports informed enquiries. Six fictional providers and knee/hip examples exercise missing facts and conflicts. Provider onboarding and credential checks remain human tasks.</p>
+<h2>2. Architecture and data flow</h2>
+<img class="diagram" src="architecture.svg" alt="Patient and staff browsers use one Django application with scoped admin, services and matching engine, a database and simulated console email.">
+<p class="caption">Django 6.1 + Unfold, server-rendered templates and small JavaScript enhancements. One deployable avoids premature services. Built-in auth, forms, ORM, migrations and admin are reused; matching, access scoping, request services and patient UI are application code.</p>
+<h2>3. Data model and data quality</h2>
+<p><b>Provider</b> owns accreditations and <b>CapacityOffer</b> records linked to a <b>Procedure</b>. A <b>CareNeed</b> stores search inputs; <b>Enquiry</b> links need, offer and account, consent, the match snapshot and latest reply. <b>EnquiryEvent</b> records actions. ProviderStaff binds a staff account to one provider. A database uniqueness constraint prevents repeated owned enquiries for the same need and offer.</p>
+<p>Controlled procedure, country, language and capability codes reduce ambiguity. Languages require a list of supported codes; capabilities require supported boolean declarations. Missing or malformed legacy values stay unknown and are flagged without crashing or earning points. Null prices remain unknown bounds; inverted ranges, past dates and expired verified credentials are flagged. Availability older than 30 days and profile checks older than 180 days are visibly stale. Provider edits to credential facts invalidate their verification.</p>
+<h2>4. Transparent discovery, not clinical selection</h2>
+<p>Hard checks cover procedure/status, declared clinical needs, open slots and optional deadline, travel limit and strict budget. Any failure excludes; any unknown hard result requires checks. The strict-budget rule uses the lowest published price: passing it does not guarantee a final quote. A maximum-only price can prove fit if below budget; it cannot prove failure if above.</p>
+<p class="small">Ranking weights: price 25 and language 20 when supplied; waiting time 20, accreditation 20 and distance 15 by default. Unknown outcomes score zero without shrinking the denominator. Missing price endpoints are never invented. Results expose every rule, point and warning. Fixed demonstration FX rates and country-centre travel estimates must be replaced or clearly bounded before a real pilot.</p>
+<div class="footer"><span>MedSpan | Technical approach and product decisions</span><span>1 / 2</span></div>
+</section>
+<section class="page">
+<div class="eyebrow">MedSpan / From prototype to a bounded pilot</div>
+<h1>Earn trust before expanding scope</h1>
+<p class="subtitle">Implementation boundaries, validation evidence and the next 90 days</p>
+<h2>5. What works and what is deliberately limited</h2>
+<p>Verified on the hosted synthetic demo: matching, consented enquiries, scoped access, replies and patient follow-up. All 110 local tests pass; saved enquiries survived redeployment. Email is console output only. The portal shows events and the latest reply only. Further records need a provider-directed secure hand-off.</p>
+<p>Booking, payments, clinical decisions, uploads, translation, email verification, password recovery, staff MFA and waiting-list import are outside this prototype. Demo identities and synthetic fixtures must not become real-pilot identities.</p>
+<h2>6. Security, compliance and deployment</h2>
+<p>Enquiry pages require the owning account or a MedSpan superuser; null ownership fails closed. Provider data is scoped and permission-gated; unlinked staff cannot add capacity. Confirmation actions require authorized CSRF-protected POSTs. Only MedSpan verifies profiles/credentials; provider credential edits reset verification. Events are not a tamper-proof audit.</p>
+<p><b>Compliance before a real pilot:</b> EU/UK health data needs a lawful basis and a special-category condition, documented roles, processor contracts, retention, rights and transfer safeguards. Assess data protection impact assessment (DPIA) and data protection officer obligations. Review medical-device status for the intended use, including clinical matching; a disclaimer does not establish exemption. ISO/IEC 27001 (security) and 27701 (privacy) are assurance options, not blanket legal requirements or proof of GDPR compliance. NHS assurance and US HIPAA depend on the deployment. No certification or regulatory approval is claimed. See user guide section 12 for applicability and sources.</p>
+<p>Before real data, add verified identities, staff MFA, least privilege, rate limits, protected document exchange, encryption, access logs and tested recovery. Anonymous needs require ownership/session and retention controls. The Vercel demo uses Neon PostgreSQL in Frankfurt, HTTPS and protected secrets. External email, recovery and real-patient readiness remain unverified. Migrations ran once on the empty database; Vercel builds never migrate or reseed.</p>
+<h2>7. A phased 90-day plan from kickoff</h2>
+<table>
+<thead><tr><th style="width:16%">Window</th><th style="width:45%">Work with pilot partners</th><th>Evidence / decision gate</th></tr></thead>
+<tbody>
+<tr><td><b>Days 1-30</b></td><td>Provider A and 1-2 partners: confirm intake, field meanings, credential evidence and refresh ownership. Observe synthetic patient/referrer tasks; agree pilot scope.</td><td>Measure comprehension, unknown-data frequency, update effort and enquiry quality. Agree success and stop thresholds before real users.</td></tr>
+<tr><td><b>Days 31-60</b></td><td>Implement the approved privacy/security controls, verified onboarding, real notifications and a secure record hand-off. Test recovery, access boundaries and support procedures.</td><td>Security and privacy review, isolation checks and restore rehearsal pass. Every provider has a named capacity owner and escalation path.</td></tr>
+<tr><td><b>Days 61-90</b></td><td>Run a small monitored pilot only if gates pass. Measure freshness, response delays, clarification loops, abandonment and provider acceptance of enquiries.</td><td>Compare results with agreed thresholds. Fix trust or operational failures first; expand only if sustained demand and provider response capacity justify it.</td></tr>
+</tbody></table>
+<h2>8. Risks and evidence before new demand routes</h2>
+<p>Key risks: misleading suitability, stale capacity, misunderstood costs and burdensome intake. Validate explanations with clinicians/users, sample credentials, record quote variance and measure responses. Fit scores never substitute for assessment; enquiry volume does not prove improved clinical outcomes.</p>
+<p>Organizational referrals need validated authority, consent and ownership. Later waiting-list overflow must preserve patient choice, continuity with the original care team and a named receiving provider. Assess aggregate demand first; never expose identifiable waiting lists openly. Expansion needs evidence of unmet need, authorized secure sharing and a workable follow-up pathway.</p>
+<div class="footer"><span>MedSpan | Proposed plan, subject to partner validation</span><span>2 / 2</span></div>
+</section>
+</body></html>

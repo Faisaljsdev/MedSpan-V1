@@ -1,0 +1,128 @@
+{% extends "core/base.html" %}
+{% load medspan %}
+{% block title %}{{ provider.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <a class="back" href="{% url 'results' need.reference %}">← Back to matches</a>
+  <h1>{{ provider.name }} {% if provider.short_label %}<span class="tag tag-pilot">{{ provider.short_label }}</span>{% endif %}</h1>
+  <p class="muted">{{ offer.procedure.name }} · {{ provider.city }}, {{ provider.country|country }} · about {{ r.distance_km }} km away</p>
+</div>
+
+<div class="detail-grid">
+  <div class="stack">
+    <section class="card verdict verdict-{{ r.bucket }}">
+      {% if r.bucket == "potential" %}
+        <h2>Meets every must-have you set</h2>
+        <p>Based on the provider's published data. This is still a potential match: the hospital must assess the patient.</p>
+      {% elif r.bucket == "verify" %}
+        <h2>Could fit, but needs checks</h2>
+        <p>The provider has not published enough to confirm every must-have. Ask them about the open questions below.</p>
+      {% else %}
+        <h2>Does not meet a must-have</h2>
+        <p>{{ r.blocking_reasons|join:" " }}</p>
+      {% endif %}
+      <div class="fit fit-inline">
+        <span class="fit-num">{{ r.score }}%</span><span class="fit-label">preference fit ({{ r.earned_points }} of {{ r.possible_points }} points)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Why: every rule, applied</h2>
+      <h3 class="subhead">Must-haves</h3>
+      <table class="rules">
+        <tbody>
+        {% for c in r.hard_checks %}
+          <tr class="o-{{ c.outcome }}"><td class="ic">{{ c.outcome|outcome_icon }}</td><th>{{ c.criterion }}</th><td>{{ c.detail }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <h3 class="subhead">Preferences</h3>
+      <table class="rules">
+        <tbody>
+        {% for c in r.preference_checks %}
+          <tr class="o-{{ c.outcome }}"><td class="ic">{{ c.outcome|outcome_icon }}</td><th>{{ c.criterion }}</th><td>{{ c.detail }}</td><td class="pts">{{ c.points }}/{{ c.max_points }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Data quality</h2>
+      {% if r.flags %}
+        <ul class="flag-list">{% for f in r.flags %}<li class="flag-{{ f.severity }}"><span class="sev">{{ f.severity }}</span>{{ f.text }}</li>{% endfor %}</ul>
+      {% else %}
+        <p class="muted">No issues found in the published data.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>What the provider published</h2>
+      <dl class="facts facts-2">
+        <div><dt>Indicative price</dt><dd>{{ offer|price_range }}</dd></div>
+        <div><dt>Price includes</dt><dd>{{ offer.price_includes|default:"Not stated" }}</dd></div>
+        <div><dt>Open slots (90 days)</dt><dd>{% if offer.slots_available is None %}Unknown{% else %}{{ offer.slots_available }}{% endif %}</dd></div>
+        <div><dt>Earliest date</dt><dd>{{ offer.earliest_date|date:"j M Y"|default:"Unknown" }}</dd></div>
+        <div><dt>Availability confirmed</dt><dd>{{ offer.availability_updated_at|date:"j M Y"|default:"Never" }}</dd></div>
+        <div><dt>Typical stay</dt><dd>{% if offer.typical_stay_nights %}{{ offer.typical_stay_nights }} nights{% else %}Not stated{% endif %}</dd></div>
+        <div><dt>Languages</dt><dd>{{ provider.languages|languages }}</dd></div>
+        <div><dt>International desk</dt><dd>{% if provider.international_desk is None %}Unknown{% elif provider.international_desk %}Yes{% else %}No{% endif %}</dd></div>
+        <div><dt>Profile verified by MedSpan</dt><dd>{{ provider.profile_verified_at|date:"j M Y"|default:"Never" }}</dd></div>
+      </dl>
+
+      <h3 class="subhead">Clinical capabilities</h3>
+      <ul class="caps">
+        {% for c in capabilities %}
+          <li class="{% if c.value is True %}o-pass{% elif c.value is False %}o-fail{% else %}o-unknown{% endif %}">
+            <span class="ic">{% if c.value is True %}✓{% elif c.value is False %}✕{% else %}?{% endif %}</span>{{ c.label }}
+            {% if c.value is None %}<span class="muted">not stated</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+
+      <h3 class="subhead">Accreditations</h3>
+      <ul class="acc">
+        {% for a in accreditations %}
+          <li><b>{{ a.body }}</b>
+            <span class="tag tag-{{ a.status }}">{{ a.get_status_display }}</span>
+            {% if a.valid_until %}<span class="muted">valid until {{ a.valid_until|date:"j M Y" }}</span>{% endif %}
+          </li>
+        {% empty %}<li class="muted">None on file.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <aside class="card enquiry-box">
+    <h2>Request information</h2>
+    {% if not can_enquire %}
+      <p>You can't contact this provider for this need, because it does not meet a must-have:</p>
+      <ul>{% for reason in r.blocking_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+      <a class="btn" href="{% url 'results' need.reference %}">See other providers</a>
+    {% elif already_sent %}
+      <div class="callout callout-ok"><strong>You already asked {{ provider.name }}.</strong> Current status: {{ already_sent.get_status_display }}.</div>
+      <a class="btn btn-primary btn-block" href="{{ already_sent.get_absolute_url }}">Follow this request</a>
+    {% else %}
+      <p class="muted">The provider receives your message and the care-need summary. This is <strong>not a booking</strong>; they decide whether an assessment is possible.</p>
+      {% if r.open_questions %}
+        <div class="callout callout-verify"><strong>Your request will ask them to confirm:</strong>
+          <ul>{% for q in r.open_questions %}<li>{{ q }}</li>{% endfor %}</ul></div>
+      {% endif %}
+      {% if patient %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <p class="sending-as">Sending as <strong>{{ patient.email }}</strong></p>
+          {% include "core/_field.html" with field=form.contact_name %}
+          {% include "core/_field.html" with field=form.message %}
+          {% include "core/_field.html" with field=form.consent %}
+          <button class="btn btn-primary btn-block" type="submit" data-loading="Sending…">Send request to {{ provider.name }}</button>
+        </form>
+      {% else %}
+        <div class="signin-prompt">
+          <p><strong>Sign in to send a request.</strong> An account lets you see when the provider views it and read their reply. Your search stays anonymous.</p>
+          <a class="btn btn-primary btn-block" href="{% url 'signup' %}?next={{ request.path|urlencode }}">Create a free account</a>
+          <a class="btn btn-block" href="{% url 'login' %}?next={{ request.path|urlencode }}">I already have an account</a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

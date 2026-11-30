@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <p>Confirm that you have checked the published profile for <strong>{{ provider }}</strong> with the provider.</p>
+  <p>This updates the profile verification date shown to patients to today.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="submit-row">
+      <input type="submit" value="Confirm profile verification" class="default">
+      <a href="{% url 'admin:core_provider_change' provider.pk %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

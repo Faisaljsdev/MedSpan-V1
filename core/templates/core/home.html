@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+{% block title %}Find elective care abroad{% endblock %}
+{% block body_class %}home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Elective care, explained clearly</p>
+    <h1>Explore knee replacement care abroad.</h1>
+    <p class="lead">
+      Compare provider-published availability, indicative costs and the details that still need checking.
+      Choose who to contact when you are ready.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{% url 'search' %}">Find potential matches</a>
+      <a class="hero-secondary" href="#how-it-works">How it works</a>
+    </div>
+    <p class="hero-note">No account needed to search. A provider always assesses suitability.</p>
+  </div>
+
+  <aside class="hero-visual" aria-label="Synthetic matching example">
+    <div class="example-heading"><span>Inside a potential match</span><span class="tag">Synthetic example</span></div>
+    <div class="example-need"><span class="muted small">Your search</span><p>Knee replacement <span>English-speaking care team</span></p></div>
+    <div class="example-provider">
+      <div class="example-provider-heading"><div><h2>Clínica Atlântica</h2><p>Porto, Portugal</p></div><span class="tag tag-verified">Potential match</span></div>
+      <dl class="example-facts">
+        <div><dt>Language</dt><dd>English listed</dd></div>
+        <div><dt>Availability</dt><dd>6 slots reported</dd></div>
+        <div><dt>Accreditation</dt><dd>Verified in this demo</dd></div>
+      </dl>
+      <div class="example-question"><strong>Still to confirm</strong><p>Can the provider treat your case, and what would the final cost include?</p></div>
+    </div>
+    <p class="example-footer">A starting point for a conversation, not a clinical recommendation.</p>
+  </aside>
+</section>
+
+<section class="stats-strip" aria-label="What this demo covers">
+  <div><strong>{{ provider_count }} fictional providers, {{ country_count }} countries</strong><span>A focused elective-care demonstration</span></div>
+  <div><strong>Reasons behind every match</strong><span>See what fits and what needs checking</span></div>
+  <div><strong>Enquiries, not bookings</strong><span>Speak to a provider before any decision</span></div>
+</section>
+
+<section class="section" id="how-it-works">
+  <h2 class="section-title">From a care need to a conversation</h2>
+  <div class="steps">
+    <div class="step"><span class="step-num">1</span><h3>Describe the need</h3><p>Choose the procedure, travel dates and any must-haves. Add a budget and language preferences if useful.</p></div>
+    <div class="step"><span class="step-num">2</span><h3>Understand your options</h3><p>Compare potential matches. Read the reasons, missing details and freshness of each provider's information.</p></div>
+    <div class="step"><span class="step-num">3</span><h3>Ask and follow up</h3><p>Choose a provider to contact. Follow the request and read their response in your private account.</p></div>
+  </div>
+</section>
+
+<section class="section trust">
+  <div>
+    <h2>Know what still needs checking.</h2>
+    <p class="muted">Healthcare data is imperfect. MedSpan makes that visible instead of hiding it.</p>
+  </div>
+  <ul class="trust-list">
+    <li><span class="ti ti-good">✓</span><div><strong>Verified vs self-reported</strong><p class="muted">Accreditations are marked as checked by MedSpan, self-reported or expired.</p></div></li>
+    <li><span class="ti ti-warn">!</span><div><strong>Freshness on every fact</strong><p class="muted">Availability older than 30 days is flagged as stale.</p></div></li>
+    <li><span class="ti ti-info">?</span><div><strong>Unknown is never “yes”</strong><p class="muted">Missing data earns no points and is listed as a question for the provider.</p></div></li>
+    <li><span class="ti ti-lock">●</span><div><strong>Your data, your choice</strong><p class="muted">A provider sees your details only after you send them a request.</p></div></li>
+  </ul>
+</section>
+{% endblock %}

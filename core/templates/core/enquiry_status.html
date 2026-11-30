@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% block title %}Your request{% endblock %}
+{% block content %}
+<div class="page-head">
+  {% if user == enquiry.patient %}<a class="back" href="{% url 'portal' %}">← My requests</a>{% else %}<a class="back" href="{% url 'results' enquiry.care_need.reference %}">← Back to matches</a>{% endif %}
+  <h1>Request to {{ enquiry.offer.provider.name }}</h1>
+  <p class="muted">{{ enquiry.offer.procedure.name }} · reference {{ enquiry.reference|stringformat:"s"|slice:":8" }} · sent {{ enquiry.created_at|date:"j M Y, H:i" }}</p>
+</div>
+
+{% if was_unread %}
+  <div class="update-banner"><span class="pulse-dot small" aria-hidden="true"></span><strong>New update from {{ enquiry.offer.provider.name }}</strong> since you last looked.</div>
+{% endif %}
+
+<section class="card status-card">
+  <ol class="progress">
+    {% for s in steps %}<li class="{% if s.done %}done{% endif %}" style="--i: {{ forloop.counter0 }}"><span></span>{{ s.label }}</li>{% endfor %}
+  </ol>
+  <p class="status-line">Current status: <span class="tag tag-status-{{ enquiry.status }}">{{ enquiry.get_status_display }}</span>
+    {% if enquiry.provider_updated_at %}<span class="muted small">· provider active {{ enquiry.provider_updated_at|timesince }} ago</span>{% endif %}</p>
+  {% if enquiry.provider_reply %}
+    <div class="reply">
+      <h3>Reply from {{ enquiry.offer.provider.name }}</h3>
+      <p>{{ enquiry.provider_reply|linebreaksbr }}</p>
+    </div>
+  {% elif enquiry.status == "sent" %}
+    <p class="waiting muted">Waiting for {{ enquiry.offer.provider.name }} to open your request. This page will show when they do. Status changes and replies also trigger an email notification.</p>
+  {% elif enquiry.status == "viewed" %}
+    <p class="waiting muted">{{ enquiry.offer.provider.name }} has opened your request and is reviewing it.</p>
+  {% endif %}
+</section>
+
+{% if enquiry.status == "info_requested" %}
+  <p class="muted">Follow the provider's instructions for a secure next step. This prototype cannot accept a reply or medical documents here.</p>
+{% endif %}
+
+<div class="banner banner-quiet">
+  <strong>Nothing is booked.</strong> The provider may ask for medical records or offer a remote assessment. Medical records are never sent through this message thread.
+  In this prototype, emails are printed to the server console instead of being sent.
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2>What you sent</h2>
+    <dl class="facts facts-2">
+      <div><dt>Name</dt><dd>{{ enquiry.contact_name }}</dd></div>
+      <div><dt>Email</dt><dd>{{ enquiry.contact_email }}</dd></div>
+    </dl>
+    <p class="message">{{ enquiry.message|default:"(no message)"|linebreaksbr }}</p>
+    <p class="muted small">Match when sent: {{ enquiry.match_snapshot.score }}% preference fit · {% if enquiry.match_snapshot.bucket == "potential" %}met every must-have{% else %}some must-haves to confirm{% endif %}</p>
+  </section>
+  <section class="card">
+    <h2>Activity</h2>
+    <ul class="timeline">
+      {% for e in events reversed %}<li style="--i: {{ forloop.counter0 }}"><time>{{ e.at|date:"j M Y, H:i" }}</time><b>{{ e.actor }}</b> {{ e.action }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% load medspan %}
+<article class="result card bucket-{{ item.r.bucket }}">
+  <div class="result-head">
+    <div>
+      <h3>
+        <a href="{% url 'offer_detail' need.reference item.offer.pk %}">{{ item.offer.provider.name }}</a>
+        {% if item.offer.provider.short_label %}<span class="tag tag-pilot">{{ item.offer.provider.short_label }}</span>{% endif %}
+      </h3>
+      <p class="muted">{{ item.offer.provider.city }}, {{ item.offer.provider.country|country }} · about {{ item.r.distance_km }} km away</p>
+    </div>
+    <div class="fit">
+      <span class="fit-num">{{ item.r.score }}%</span>
+      <span class="fit-label">preference fit</span>
+      <span class="fit-bar"><span data-width="{{ item.r.score }}" style="width: {{ item.r.score }}%"></span></span>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Indicative price</dt><dd>{{ item.offer|price_range }}</dd></div>
+    <div><dt>Earliest date</dt><dd>{{ item.offer.earliest_date|date:"j M Y"|default:"Unknown" }}</dd></div>
+    <div><dt>Open slots</dt><dd>{% if item.offer.slots_available is None %}Unknown{% else %}{{ item.offer.slots_available }}{% endif %}</dd></div>
+    <div><dt>Languages</dt><dd>{{ item.offer.provider.languages|languages }}</dd></div>
+  </dl>
+
+  {% if item.r.open_questions %}
+    <div class="callout callout-verify">
+      <strong>Must be confirmed by the provider:</strong>
+      <ul>{% for q in item.r.open_questions %}<li>{{ q }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  <ul class="checks compact">
+    {% for c in item.r.preference_checks %}
+      <li class="o-{{ c.outcome }}"><span class="ic">{{ c.outcome|outcome_icon }}</span><b>{{ c.criterion }}</b> {{ c.detail }}</li>
+    {% endfor %}
+  </ul>
+
+  {% with w=item.r.flags|warnings %}
+    {% if w %}
+      <div class="flags">
+        {% for f in w %}<span class="flag flag-{{ f.severity }}">{{ f.text }}</span>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="result-actions">
+    <a class="btn btn-primary" href="{% url 'offer_detail' need.reference item.offer.pk %}">Details &amp; request information</a>
+  </div>
+</article>

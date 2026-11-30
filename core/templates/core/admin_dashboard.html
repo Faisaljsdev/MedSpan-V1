@@ -1,0 +1,166 @@
+{% extends 'admin/base.html' %}
+{% load i18n static %}
+
+{% block title %}Dashboard | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/admin-dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<div class="ms-dash">
+  <div class="ms-hero">
+    <div>
+      <p class="ms-eyebrow">{% if dash.mode == "provider" %}{{ dash.provider.name }}{% else %}MedSpan operations{% endif %}</p>
+      <h1>{% now "H" as hour %}Good {% if hour < "12" %}morning{% elif hour < "18" %}afternoon{% else %}evening{% endif %}, {{ request.user.first_name|default:request.user.username }}</h1>
+      <p class="ms-sub">
+        {% if dash.mode == "provider" %}Your requests, your published capacity and what patients see about you.
+        {% elif dash.mode == "staff" %}Pilot health across every provider: verification work, data freshness and request flow.
+        {% else %}Your account is not linked to a provider yet. Ask MedSpan to link it.{% endif %}
+      </p>
+    </div>
+    <div class="ms-hero-actions">
+      {% if dash.mode == "provider" %}
+        {% if dash.enquiry_url %}<a class="ms-btn ms-btn-primary" href="{{ dash.enquiry_url }}">Open requests</a>{% endif %}
+        <a class="ms-btn" href="{{ dash.add_offer_url }}">Publish capacity</a>
+      {% elif dash.mode == "staff" %}
+        <a class="ms-btn ms-btn-primary" href="{% url 'admin:core_enquiry_changelist' %}">All requests</a>
+        <a class="ms-btn" href="{% url 'home' %}" target="_blank">View patient site ↗</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if dash.kpis %}
+  <div class="ms-kpis">
+    {% for k in dash.kpis %}
+      <div class="ms-kpi {% if k.tone %}ms-tone-{{ k.tone }}{% endif %}" style="--i: {{ forloop.counter0 }}">
+        <span class="ms-kpi-label">{{ k.label }}</span>
+        <span class="ms-kpi-value">{{ k.value }}</span>
+        <span class="ms-kpi-hint">{{ k.hint }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if dash.mode == "provider" %}
+  <div class="ms-grid">
+    <section class="ms-card">
+      <header><h2>To do</h2><span class="ms-count">{{ dash.todos|length }}</span></header>
+      {% if dash.todos %}
+        <ul class="ms-todos">
+          {% for t in dash.todos %}
+            <li class="ms-lvl-{{ t.level }}"><span class="ms-dot"></span><span class="ms-todo-text">{{ t.text }}</span><a href="{{ t.url }}" class="ms-link">{{ t.cta }} →</a></li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="ms-empty">All caught up. Patients see fresh, complete data.</p>{% endif %}
+    </section>
+
+    <section class="ms-card">
+      <header><h2>Profile health</h2><a class="ms-link" href="{{ dash.profile_url }}">Edit profile →</a></header>
+      <div class="ms-ring-wrap">
+        <div class="ms-ring" style="--p: {{ dash.completeness }}"><span>{{ dash.completeness }}%</span></div>
+        <p class="ms-sub">Anything missing is shown to patients as <strong>unknown</strong> and earns no ranking points.</p>
+      </div>
+      <ul class="ms-checks">
+        {% for label, ok in dash.checks %}<li class="{% if ok %}ok{% else %}no{% endif %}"><span>{% if ok %}✓{% else %}!{% endif %}</span>{{ label }}</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section class="ms-card">
+    <header><h2>Your published capacity</h2><a class="ms-link" href="{% url 'admin:core_capacityoffer_changelist' %}">Manage offers →</a></header>
+    <table class="ms-table">
+      <thead><tr><th>Procedure</th><th>Status</th><th>Open slots</th><th>Earliest date</th><th>Availability confirmed</th><th>Completeness</th><th></th></tr></thead>
+      <tbody>
+        {% for o in dash.offers %}
+          <tr>
+            <td class="ms-strong">{{ o.procedure }}</td>
+            <td><span class="ms-pill ms-pill-{{ o.status }}">{{ o.status_label }}</span></td>
+            <td>{% if o.slots is None %}<span class="ms-muted">Unknown</span>{% else %}{{ o.slots }}{% endif %}</td>
+            <td>{{ o.earliest|date:"j M Y"|default:"Unknown" }}</td>
+            <td><span class="ms-pill ms-fresh-{{ o.fresh.state }}">{{ o.fresh.text }}</span></td>
+            <td><div class="ms-bar"><span style="width: {{ o.complete }}%"></span></div><span class="ms-muted ms-small">{{ o.capabilities }}</span></td>
+            <td><a class="ms-link" href="{{ o.url }}">Update</a></td>
+          </tr>
+        {% empty %}<tr><td colspan="7" class="ms-empty">No capacity published yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if dash.mode == "staff" %}
+  <div class="ms-grid">
+    <section class="ms-card">
+      <header><h2>Verification queue</h2><span class="ms-count">{{ dash.queue|length }}</span></header>
+      <ul class="ms-todos">
+        {% for q in dash.queue %}
+          <li class="ms-lvl-{{ q.level }}"><span class="ms-dot"></span><span class="ms-tag">{{ q.kind }}</span><span class="ms-todo-text">{{ q.text }}</span><a class="ms-link" href="{{ q.url }}">Review →</a></li>
+        {% empty %}<li class="ms-empty">Nothing to verify.</li>{% endfor %}
+      </ul>
+    </section>
+    <section class="ms-card">
+      <header><h2>Requests by status</h2></header>
+      <ul class="ms-bars">
+        {% for b in dash.status_bars %}
+          <li><span class="ms-bar-label">{{ b.label }}</span><div class="ms-bar ms-bar-lg"><span class="ms-st-{{ b.key }}" style="width: {{ b.pct }}%"></span></div><span class="ms-bar-num">{{ b.count }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section class="ms-card">
+    <header><h2>Providers</h2><a class="ms-link" href="{% url 'admin:core_provider_changelist' %}">All providers →</a></header>
+    <table class="ms-table">
+      <thead><tr><th>Provider</th><th>Country</th><th>Published offers</th><th>Open requests</th><th>Oldest availability</th><th>Verified accreditation</th></tr></thead>
+      <tbody>
+        {% for p in dash.providers %}
+          <tr>
+            <td class="ms-strong"><a href="{{ p.url }}">{{ p.name }}</a> {% if p.label %}<span class="ms-pill ms-pill-active">{{ p.label }}</span>{% endif %}{% if p.pilot %} <span class="ms-muted ms-small">pilot</span>{% endif %}</td>
+            <td>{{ p.country }}</td>
+            <td>{{ p.published }}</td>
+            <td>{{ p.open_requests }}</td>
+            <td><span class="ms-pill ms-fresh-{{ p.fresh.state }}">{{ p.fresh.text }}</span></td>
+            <td>{% if p.verified %}<span class="ms-ok">✓ Yes</span>{% else %}<span class="ms-no">No</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if dash.recent %}
+  <div class="{% if dash.mode == 'staff' %}ms-grid ms-grid-wide{% endif %}">
+    <section class="ms-card">
+      <header><h2>Latest requests</h2><a class="ms-link" href="{% url 'admin:core_enquiry_changelist' %}">See all →</a></header>
+      <table class="ms-table">
+        <thead><tr><th>Ref</th><th>From</th>{% if dash.mode == "staff" %}<th>Provider</th>{% endif %}<th>Status</th><th>Match</th><th>Received</th></tr></thead>
+        <tbody>
+          {% for e in dash.recent %}
+            <tr class="{% if e.overdue %}ms-overdue{% endif %}">
+              <td><a href="{{ e.url }}" class="ms-mono">{{ e.ref }}</a></td>
+              <td>{{ e.who }}</td>
+              {% if dash.mode == "staff" %}<td>{{ e.provider }}</td>{% endif %}
+              <td><span class="ms-pill ms-st-pill-{{ e.status }}">{{ e.status_label }}</span></td>
+              <td><span class="ms-pill ms-bucket-{{ e.bucket }}">{{ e.bucket_label }}</span> <span class="ms-muted ms-small">{{ e.score }}%</span></td>
+              <td>{{ e.age|timesince }} ago{% if e.overdue %} <span class="ms-no ms-small">· over 48 h</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% if dash.mode == "staff" %}
+    <section class="ms-card">
+      <header><h2>Activity</h2></header>
+      <ul class="ms-feed">
+        {% for ev in dash.activity %}
+          <li><span class="ms-feed-dot"></span><div><p><strong>{{ ev.actor }}</strong> {{ ev.action }}</p><p class="ms-muted ms-small">{{ ev.enquiry.offer.provider.name }} · {{ ev.at|timesince }} ago</p></div></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

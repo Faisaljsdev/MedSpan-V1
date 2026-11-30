@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Potential matches{% endblock %}
+{% block content %}
+<div class="page-head">
+  <a class="back" href="{% url 'search' %}">← New search</a>
+  <h1>Potential matches</h1>
+  {% include "core/_need_summary.html" %}
+</div>
+<div class="banner">
+  <strong>These are potential matches, not recommendations or appointments.</strong>
+  Each provider must review the patient's case before anything is confirmed.
+</div>
+<div class="loaded">{% include "core/_results_body.html" %}</div>
+{% endblock %}

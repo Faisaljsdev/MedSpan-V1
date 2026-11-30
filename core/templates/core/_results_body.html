@@ -1,0 +1,46 @@
+{% load medspan %}
+<div class="results-summary">
+  <div class="rs rs-potential"><span class="rs-num">{{ potential|length }}</span><span>meet every must-have</span></div>
+  <div class="rs rs-verify"><span class="rs-num">{{ verify|length }}</span><span>could fit, need checks</span></div>
+  <div class="rs rs-excluded"><span class="rs-num">{{ excluded|length }}</span><span>excluded, with reasons</span></div>
+</div>
+
+<section class="bucket">
+  <h2><span class="dot dot-potential"></span>Meets every must-have <span class="count">{{ potential|length }}</span></h2>
+  <p class="muted">All must-haves are confirmed by the provider's data. Ranked by how well they fit your preferences.</p>
+  {% for item in potential %}{% include "core/_result_card.html" %}{% empty %}
+    <p class="empty">No provider confirms every must-have yet. See the ones that need checks below.</p>
+  {% endfor %}
+</section>
+
+<section class="bucket">
+  <h2><span class="dot dot-verify"></span>Could fit, needs checks <span class="count">{{ verify|length }}</span></h2>
+  <p class="muted">The provider has not published enough to confirm a must-have. They are not ruled out, but missing data is never counted as a match.</p>
+  {% for item in verify %}{% include "core/_result_card.html" %}{% empty %}
+    <p class="empty">None.</p>
+  {% endfor %}
+</section>
+
+<section class="bucket">
+  <details class="excluded">
+    <summary><h2><span class="dot dot-excluded"></span>Excluded <span class="count">{{ excluded|length }}</span></h2><span class="muted">Show why</span></summary>
+    <ul class="excluded-list">
+      {% for item in excluded %}
+        <li>
+          <a href="{% url 'offer_detail' need.reference item.offer.pk %}">{{ item.offer.provider.name }}</a>
+          <span class="muted">{{ item.offer.provider.city }}, {{ item.offer.provider.country|country }}</span>
+          <ul>{% for reason in item.r.blocking_reasons %}<li class="o-fail"><span class="ic">✕</span>{{ reason }}</li>{% endfor %}</ul>
+        </li>
+      {% empty %}<li class="empty">No provider was excluded.</li>{% endfor %}
+    </ul>
+  </details>
+</section>
+
+<section class="method card">
+  <h2>How this ranking works</h2>
+  <ol>
+    <li><strong>Must-haves</strong> (procedure, capacity, clinical requirements and any deadline, distance or strict budget you set) either pass, fail or are unknown. A fail excludes the provider; an unknown moves it to “needs checks”.</li>
+    <li><strong>Preferences</strong> earn points: price 25 and language 20 when supplied; waiting time 20, verified accreditation 20 and distance 15 are default criteria. Unknown outcomes earn 0 points. A strict budget checks the lowest published price; confirm the final quote with the provider.</li>
+    <li><strong>Flags</strong> mark stale availability (older than 30 days), unverified or expired accreditations, and conflicting data.</li>
+  </ol>
+</section>

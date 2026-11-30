@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <p>Confirm that the published slots and earliest date for <strong>{{ offer }}</strong> are still correct.</p>
+  <p>This updates the confirmation date shown to patients to today.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="submit-row">
+      <input type="submit" value="Confirm availability" class="default">
+      <a href="{% url 'admin:core_capacityoffer_changelist' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,67 @@
+MedSpan Vercel deployment
+
+Purpose
+Deploy the existing Django app as a synthetic-data client demo with account-gated enquiries and administration.
+This setup does not establish approval for real patient data.
+
+Project setup
+- Select the repository root containing manage.py.
+- Framework preset: Django, declared in vercel.json. Python: 3.14, declared
+  in .python-version. WSGI entrypoint: config/wsgi.py.
+- Leave build/install commands at framework defaults. Vercel installs the
+  existing requirements and runs collectstatic automatically. Do not select
+  build.sh: it is the existing Render/Railway path and runs migrations.
+- Keep deployment access protected until demo accounts and database are ready.
+  Confirm the client can access the chosen protection mechanism before sharing.
+
+Environment variables (configure for the intended deployment environment)
+VERCEL=1
+  Provided by Vercel with system environment variables enabled.
+DJANGO_DEBUG=0
+DJANGO_SECRET_KEY=<private random value of at least 50 characters>
+DATABASE_URL=<dedicated PostgreSQL connection URL from the database provider>
+DJANGO_ALLOWED_HOSTS=<exact custom/demo domain, if needed>
+DJANGO_CSRF_TRUSTED_ORIGINS=https://<same exact domain, if needed>
+
+Use the approved secret manager or protected environment. Do not paste secrets
+into chat, commit them, put them in command arguments, or publish them in logs.
+Local .env files are not automatically loaded by this project. Set environment
+variables through an approved runtime or Vercel's settings/integration.
+
+The app reads VERCEL_URL, VERCEL_BRANCH_URL and VERCEL_PROJECT_PRODUCTION_URL
+to add this project's exact deployment hosts and HTTPS origins. It rejects
+debug mode, missing/weak secret keys, wildcard hosts/origins and SQLite on
+Vercel. Local SQLite development remains supported outside cloud deployments.
+
+Database and migrations
+- Create a dedicated PostgreSQL 15+ database. Do not reuse a client production
+  database or upload db.sqlite3. A Vercel Marketplace PostgreSQL integration
+  can supply DATABASE_URL; provider, plan, region and cost require approval.
+- Runtime connections use CONN_MAX_AGE=0 and disable server-side cursors for
+  transaction-pooler compatibility. SSL defaults to require; retain any
+  stronger TLS verification settings supplied by the provider.
+- Use the database provider's direct connection for migrations where required.
+  Load its URL into DATABASE_URL through the protected environment first.
+- After verifying the target and obtaining approval, run these once from
+  the repository root, using Python 3.14 and the installed requirements:
+
+  python manage.py migrate --plan
+  python manage.py migrate --noinput
+  python manage.py migrate --check
+
+Migration0004 prevents duplicate owned enquiries. Review duplicates before
+applying it to any non-empty database. Migrations and seed commands never run
+on request handling or automatically on each Vercel build.
+
+Demo data and identities
+- Load synthetic data only into the approved dedicated demo database, while
+  deployment access is protected. The seed_demo command DELETES existing
+  application records and creates documented demonstration accounts. It needs
+  separate approval and must never run against production or a shared database.
+- Set each required password with python manage.py changepassword USERNAME.
+
+Official references
+https://vercel.com/docs/frameworks/full-stack/django
+https://vercel.com/docs/functions/runtimes/python
+https://vercel.com/docs/environment-variables/system-environment-variables
+https://vercel.com/docs/plans/hobby

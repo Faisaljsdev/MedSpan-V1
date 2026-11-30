@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% block title %}My requests{% endblock %}
+{% block content %}
+<div class="page-head portal-head">
+  <div>
+    <p class="eyebrow">Your account</p>
+    <h1>Hello, {{ user.first_name|default:user.email }}</h1>
+    <p class="muted">Every request you have sent, and what each provider has done with it.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'search' %}">New search</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><span class="stat-label">Requests sent</span><span class="stat-value">{{ stats.total }}</span></div>
+  <div class="stat-card"><span class="stat-label">Still open</span><span class="stat-value">{{ stats.open }}</span></div>
+  <div class="stat-card {% if stats.updates %}stat-highlight{% endif %}"><span class="stat-label">New updates</span><span class="stat-value">{{ stats.updates }}</span></div>
+  <div class="stat-card"><span class="stat-label">Providers replied</span><span class="stat-value">{{ stats.replied }}</span></div>
+</div>
+
+{% if enquiries %}
+  <div class="request-list">
+    {% for e in enquiries %}
+      <a class="request card {% if e.has_unread_update %}has-update{% endif %}" href="{{ e.get_absolute_url }}" style="--i: {{ forloop.counter0 }}">
+        <div class="request-top">
+          <div>
+            <h3>{{ e.offer.provider.name }}</h3>
+            <p class="muted">{{ e.offer.procedure.name }} · {{ e.offer.provider.city }} · sent {{ e.created_at|timesince }} ago</p>
+          </div>
+          <div class="request-status">
+            {% if e.has_unread_update %}<span class="new-pill">New update</span>{% endif %}
+            <span class="tag tag-status-{{ e.status }}">{{ e.get_status_display }}</span>
+          </div>
+        </div>
+        <ol class="mini-progress" aria-label="Progress: step {{ e.progress_step }} of 4">
+          {% for n in "1234" %}<li class="{% if forloop.counter <= e.progress_step %}done{% endif %}"></li>{% endfor %}
+        </ol>
+        <p class="request-last">
+          {% with last=e.last_event %}
+            {% if last %}<span class="muted">Latest:</span> {{ last.action }} <span class="muted">· {{ last.at|timesince }} ago</span>{% endif %}
+          {% endwith %}
+        </p>
+        {% if e.provider_reply %}<p class="request-reply">“{{ e.provider_reply|truncatechars:160 }}”</p>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state card">
+    <div class="empty-icon" aria-hidden="true">✚</div>
+    <h2>No requests yet</h2>
+    <p class="muted">Search for care, open a provider that may fit, and send them a request for information. It will appear here.</p>
+    <a class="btn btn-primary" href="{% url 'search' %}">Start a search</a>
+  </div>
+{% endif %}
+{% endblock %}

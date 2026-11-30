@@ -1,0 +1,10 @@
+<div class="field{% if field.errors %} has-error{% endif %}{% if wide %} field-wide{% endif %}">
+  {% if field.widget_type == "checkbox" %}
+    <label class="check">{{ field }} <span>{{ field.label }}</span></label>
+  {% else %}
+    <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="widget widget-{{ field.widget_type }}">{{ field }}</div>
+  {% endif %}
+  {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+  {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}
+</div>

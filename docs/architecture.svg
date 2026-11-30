@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="258" viewBox="0 0 1020 258" role="img" aria-labelledby="title desc">
+<title id="title">MedSpan prototype architecture and data flow</title>
+<desc id="desc">Patient browsers and provider or MedSpan staff use one Django application. Views and the scoped admin call services and a pure matching engine. The ORM stores data in SQLite locally or Neon PostgreSQL for the Vercel demo. Notifications go to the console in the prototype.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0b766d"/></marker></defs>
+<rect width="1020" height="258" rx="12" fill="#f3f7f8"/>
+<g fill="white" stroke="#bfd3d4" stroke-width="1.5">
+<rect x="14" y="32" width="174" height="64" rx="8"/><rect x="14" y="158" width="174" height="64" rx="8"/>
+<rect x="245" y="12" width="510" height="224" rx="10" fill="#e8f4f1" stroke="#0b766d"/>
+<rect x="263" y="53" width="200" height="64" rx="7"/><rect x="263" y="147" width="200" height="64" rx="7"/>
+<rect x="505" y="53" width="231" height="158" rx="7"/>
+<rect x="816" y="32" width="190" height="80" rx="8"/><rect x="816" y="160" width="190" height="64" rx="8"/>
+</g>
+<g font-family="Arial, sans-serif" fill="#17363a" text-anchor="middle">
+<g font-size="16" font-weight="700"><text x="101" y="58">Patient / referrer</text><text x="101" y="184">Provider / MedSpan</text>
+<text x="500" y="37">Django application on Vercel</text><text x="363" y="79">Views + forms</text><text x="363" y="174">Scoped admin</text>
+<text x="620" y="80">Services + ORM</text><text x="620" y="131">Pure matching engine</text><text x="911" y="58">Persistent database</text><text x="911" y="187">Console email</text></g>
+<g font-size="13"><text x="101" y="79">Search, consent, follow-up</text><text x="101" y="205">Capacity, replies, verification</text>
+<text x="363" y="100">Auth, validation, CSRF</text><text x="363" y="195">Permissions + provider scope</text>
+<text x="620" y="101">Enquiries, snapshots, events</text><text x="620" y="153">Hard checks + weighted fit</text><text x="620" y="176">Unknowns + data-quality flags</text><text x="620" y="196">No clinical decision or booking</text>
+<text x="911" y="80">SQLite locally</text><text x="911" y="99">Neon PostgreSQL (demo)</text><text x="911" y="208">Simulated delivery only</text></g>
+</g>
+<g fill="none" stroke="#0b766d" stroke-width="2" marker-end="url(#arrow)">
+<path d="M188 64 H220 V85 H263"/><path d="M188 190 H263"/>
+<path d="M463 85 H505"/><path d="M463 179 H505"/>
+<path d="M736 85 H816" marker-start="url(#arrow)"/><path d="M736 192 H816"/>
+</g>
+<g font-family="Arial, sans-serif" font-size="11" fill="#496469"><text x="192" y="46">HTTPS*</text><text x="768" y="70">read/write</text><text x="766" y="178">notify</text><text x="16" y="245">* Local development uses HTTP; production settings enable HTTPS controls.</text></g>
+</svg>

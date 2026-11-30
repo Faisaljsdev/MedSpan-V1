@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-side">
+    <p class="eyebrow">Patients and referrers</p>
+    <h1>Create your MedSpan account</h1>
+    <p class="lead">You only need an account to contact a provider. It lets you follow every request in one place.</p>
+    <ul class="ticks">
+      <li>Free, and you can search without one</li>
+      <li>A provider sees your details only after you send them a request</li>
+      <li>You are told when a provider views or answers it</li>
+    </ul>
+  </div>
+  <div class="card auth-card">
+    <h2>Create account</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% include "core/_field.html" with field=form.full_name %}
+      {% include "core/_field.html" with field=form.email %}
+      {% include "core/_field.html" with field=form.password1 %}
+      {% include "core/_field.html" with field=form.password2 %}
+      {% include "core/_field.html" with field=form.accept_terms %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary btn-block btn-lg" type="submit" data-loading="Creating account…">Create account</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MedSpan Prototype — User Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --teal: #0f766e; --teal-50: #f0fdfa; --teal-100: #ccfbf1; --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --line: #e2e8f0; --red: #e11d48; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 22pt; margin: 0 0 6pt; letter-spacing: -.01em; }
+  h2 { font-size: 15pt; margin: 0 0 8pt; color: var(--ink); padding-bottom: 5pt; border-bottom: 2px solid var(--teal-100); }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; page-break-after: avoid; }
+  h2 { break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  .muted { color: var(--muted); }
+  section { page-break-before: always; }
+  .cover { page-break-before: auto; height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover-top { display: flex; align-items: center; gap: 10pt; font-weight: 700; font-size: 14pt; }
+  .logo { width: 30pt; height: 30pt; }
+  .cover h1 { font-size: 34pt; line-height: 1.1; margin-top: 70pt; }
+  .cover .sub { font-size: 13pt; color: var(--ink-2); max-width: 140mm; }
+  .cover-img { width: 100%; border-radius: 8pt; border: 1px solid var(--line); margin-top: 18pt; }
+  .cover-meta { display: flex; gap: 24pt; font-size: 9.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8pt; }
+  .pill { display: inline-block; background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; border-radius: 99px; padding: 1pt 8pt; font-size: 8.5pt; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; page-break-inside: avoid; }
+  th { text-align: left; background: var(--teal-50); color: var(--teal); font-weight: 600; padding: 5pt 7pt; border-bottom: 1px solid var(--teal-100); }
+  td { padding: 5pt 7pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 9pt; background: #f1f5f9; padding: 0 3pt; border-radius: 3pt; }
+  figure { margin: 8pt 0 12pt; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 6pt; display: block; }
+  figure.tall img { max-height: 172mm; width: auto; max-width: 100%; margin: 0 auto; }
+  figure.request-figure img { max-height: 100mm; width: auto; max-width: 100%; margin: 0 auto; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 4pt; }
+  ol.callouts { list-style: none; padding: 0; margin: 4pt 0 0; display: grid; gap: 4pt; }
+  ol.callouts li { position: relative; padding-left: 22pt; font-size: 9.5pt; min-height: 16pt; }
+  ol.callouts b.n { position: absolute; left: 0; top: 1pt; width: 15pt; height: 15pt; border-radius: 50%; background: var(--red); color: #fff; font-size: 8pt; display: grid; place-items: center; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 10pt 0 14pt; page-break-inside: avoid; }
+  .flow div { flex: 1; background: var(--teal-50); border: 1px solid var(--teal-100); border-radius: 6pt; padding: 7pt; font-size: 8.8pt; }
+  .flow div b { display: block; color: var(--teal); font-size: 9.5pt; margin-bottom: 2pt; }
+  .flow span { align-self: center; color: var(--teal); font-weight: 700; padding: 0 3pt; }
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; margin: 8pt 0 12pt; page-break-inside: avoid; }
+  .role { border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 6pt; padding: 8pt 9pt; font-size: 9.3pt; }
+  .role.r2 { border-top-color: #2563eb; } .role.r3 { border-top-color: #7c3aed; }
+  .role h3 { margin: 0 0 4pt; }
+  .role ul { margin: 4pt 0 0; padding-left: 12pt; }
+  .callbox { background: var(--teal-50); border-left: 4px solid var(--teal); padding: 7pt 10pt; border-radius: 4pt; margin: 8pt 0; font-size: 9.8pt; page-break-inside: avoid; }
+  .warn { background: #fff7ed; border-left-color: #ea580c; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  .tag { display: inline-block; padding: 0 6pt; border-radius: 99px; font-size: 8.5pt; font-weight: 600; }
+  .t-green { background: #f0fdf4; color: #15803d; } .t-amber { background: #fffbeb; color: #b45309; } .t-red { background: #fef2f2; color: #b91c1c; } .t-blue { background: #eff6ff; color: #1d4ed8; }
+  .toc { columns: 2; font-size: 9.5pt; margin-top: 4pt; }
+  .toc div { break-inside: avoid; padding: 1pt 0; border-bottom: 1px dotted var(--line); }
+  .overview { font-size: 10pt; line-height: 1.4; }
+  .step-no { display: inline-block; background: var(--teal); color: #fff; border-radius: 4pt; padding: 0 5pt; font-size: 8.5pt; font-weight: 700; margin-right: 4pt; }
+  .compliance { font-size: 9.5pt; line-height: 1.4; }
+  .compliance table { font-size: 9pt; }
+  .compliance a { color: var(--teal); }
+  .market { font-size: 9.5pt; line-height: 1.4; }
+  .market table { font-size: 9pt; }
+  .market a { color: var(--teal); }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div>
+    <div class="cover-top"><svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/></svg>MedSpan</div>
+    <h1>Prototype user guide</h1>
+    <p class="sub">How the provider capacity and patient matching prototype works, who uses it, how to sign in as each role, and a guided tour of every screen.</p>
+    <img class="cover-img" src="../screenshots/04-results.png" style="max-height:120mm;object-fit:cover;object-position:top" alt="">
+  </div>
+  <div>
+    <p><span class="pill">Synthetic data only: no real patients, providers or medical advice</span></p>
+    <div class="cover-meta"><span>MedSpan Founding CTO case study</span><span>Version 1.0</span><span>Django 6.1 · Unfold admin</span></div>
+  </div>
+</div>
+
+<!-- Contents + overview -->
+<section class="overview">
+  <h2>Contents</h2>
+  <div class="toc">
+    <div>1. What the prototype does</div><div>2. User roles</div><div>3. Logins and how to run it</div>
+    <div>4. Patient and referrer journey</div><div>5. Provider console</div><div>6. MedSpan staff console</div>
+    <div>7. How matching works</div><div>8. Request lifecycle and notifications</div><div>9. Two-minute demo script</div>
+    <div>10. How the brief is covered</div><div>11. Limits and next steps</div><div>12. Compliance and certification</div>
+    <div>13. Competitor comparison</div><div>14. How MedSpan can stand out</div><div>15. Demo links and accounts</div>
+  </div>
+
+  <h2 style="margin-top:18pt">1. What the prototype does</h2>
+  <p>MedSpan connects a patient's need for an elective procedure with hospitals that have published capacity for it, including across borders. The pilot focuses on <b>total knee replacement</b>. Provider A (Clínica Atlântica, Porto) and five other fictional hospitals publish their capacity.</p>
+  <p>The prototype covers one narrow journey end to end: <b>a patient discovers published capacity and sends a request for information.</b> It never books treatment and never gives a clinical recommendation. It shows <i>potential</i> matches, explains each one rule by rule, and makes missing or out-of-date data visible.</p>
+  <div class="flow">
+    <div><b>1 Describe</b>Patient enters the need anonymously</div><span>→</span>
+    <div><b>2 Match</b>Must-haves filter, preferences rank, flags warn</div><span>→</span>
+    <div><b>3 Request</b>Patient signs in and asks one provider</div><span>→</span>
+    <div><b>4 Respond</b>Provider views and replies in the console</div><span>→</span>
+    <div><b>5 Follow</b>Patient sees updates in "My requests"</div>
+  </div>
+  <div class="callbox"><b>Design principle:</b> unknown is never "yes". If a hospital hasn't published something, MedSpan shows it as unknown. It earns no ranking points and becomes a question for the provider, never a silent match.</div>
+
+  <h2 style="margin-top:14pt">2. User roles</h2>
+  <p>There are three kinds of user. Patients and staff sign in at <b>different places</b>, and each role sees only what it needs.</p>
+  <div class="roles">
+    <div class="role"><h3>Patient or referrer</h3><p class="muted">Patient site · <code>/account/login/</code></p>
+      <ul><li>Search without an account</li><li>Create an account to send a request</li><li>Follow requests in "My requests"</li><li>Sees only their own requests</li></ul></div>
+    <div class="role r2"><h3>Provider staff</h3><p class="muted">Console · <code>/admin/</code></p>
+      <ul><li>Dashboard of requests and to-dos</li><li>Reply and set the status of requests</li><li>Publish and update capacity</li><li>Sees only their own hospital</li></ul></div>
+    <div class="role r3"><h3>MedSpan staff</h3><p class="muted">Console · <code>/admin/</code></p>
+      <ul><li>Pilot-wide dashboard</li><li>Verify accreditations and profiles</li><li>Manage providers, staff and procedures</li><li>Sees everything</li></ul></div>
+  </div>
+  <p class="muted">Providers don't sign up themselves. MedSpan creates their accounts after checking that the hospital is real and the person may act for it. This stops anyone from publishing fake capacity.</p>
+</section>
+
+<!-- Logins -->
+<section>
+  <h2>3. Logins and how to run it</h2>
+  <h3>Run locally</h3>
+  <table>
+    <tr><th style="width:38%">Step</th><th>Command</th></tr>
+    <tr><td>Install</td><td><code>python3 -m venv .venv && .venv/bin/pip install -r requirements.txt</code></td></tr>
+    <tr><td>Create the database</td><td><code>.venv/bin/python manage.py migrate</code></td></tr>
+    <tr><td>Load or reset the demo data</td><td><code>.venv/bin/python manage.py seed_demo</code></td></tr>
+    <tr><td>Start</td><td><code>.venv/bin/python manage.py runserver</code></td></tr>
+  </table>
+  <p>Patient site: <code>http://127.0.0.1:8000/</code> · Console: <code>http://127.0.0.1:8000/admin/</code>. Running <code>seed_demo</code> again resets all demo data and passwords. Notification emails are printed in the terminal running the server.</p>
+
+  <p>Patient and provider sign-in links and demo accounts are listed in <a href="#demo-access">section 15 at the end of this guide</a>.</p>
+
+  <h3>The six fictional providers, and the data problem each one demonstrates</h3>
+  <table>
+    <tr><th>Provider</th><th>Shows</th></tr>
+    <tr><td>Clínica Atlântica (Provider A)</td><td>Clean, complete, verified data: the "good" example</td></tr>
+    <tr><td>Klinikum Rheinhöhe</td><td>Complete but expensive; its hip offer has an inconsistent price range (a conflict)</td></tr>
+    <tr><td>Hospital Sierra Clara</td><td>Self-reported accreditation, availability 52 days old, profile not verified for 250 days</td></tr>
+    <tr><td>Centrum Ortopedii Wisła</td><td>Price in PLN (converted to EUR); expired JCI accreditation next to a current national one</td></tr>
+    <tr><td>Mavi Kıyı Orthopaedic Hospital</td><td>Almost no usable data: unknown slots, no price, an earliest date in the past</td></tr>
+    <tr><td>Nordic Joint Clinic</td><td>No open slots, so it is excluded with a stated reason</td></tr>
+  </table>
+</section>
+
+<!-- Patient journey -->
+<section>
+  <h2>4. Patient and referrer journey</h2>
+  <h3><span class="step-no">4.1</span>Home page</h3>
+  <figure><img src="../screenshots/01-home.png" alt="Home page">
+    <ol class="callouts"><li><b class="n">1</b>Start a search straight away. No account is needed to search.</li>
+      <li><b class="n">2</b>A labelled synthetic example shows published facts and the questions still to confirm with a provider.</li>
+      <li><b class="n">3</b>Separate sign-in and account creation for patients. Hospitals use the provider console linked in the footer.</li></ol></figure>
+
+  <h3><span class="step-no">4.2</span>Describe the care need</h3>
+  <figure class="tall"><img src="../screenshots/02-search.png" alt="Search form">
+    <ol class="callouts"><li><b class="n">1</b>The basics: who is asking, the procedure, where the patient lives, and when they can travel.</li>
+      <li><b class="n">2</b><b>Must-haves</b> (hard filters): a deadline, a maximum travel distance, and clinical needs such as blood thinners. A provider that clearly fails one is excluded.</li>
+      <li><b class="n">3</b><b>Preferences</b> (ranking only): budget, which can be marked as a strict limit, and languages.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">4.3</span>Matching in progress</h3>
+  <figure><img src="../screenshots/03-loading.png" alt="Loading skeleton">
+    <figcaption>While the matching runs, a skeleton and the steps being worked through are shown, so the page never looks frozen.</figcaption></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">4.4</span>Potential matches</h3>
+  <figure><img src="../screenshots/04-results.png" alt="Results">
+    <ol class="callouts"><li><b class="n">1</b>Three groups at a glance: meets every must-have, could fit but needs checks, and excluded (each with its reason).</li>
+      <li><b class="n">2</b>Preference-fit score: points earned out of the points possible for what the patient asked for.</li>
+      <li><b class="n">3</b>Each preference is scored in plain language: ✓ met, ~ partly met, ? unknown, ✕ not met.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">4.4</span>Could fit, needs checks</h3>
+  <p>Providers that have not published enough to confirm a must-have are kept, but in their own group, so missing data is never counted as a match.</p>
+  <figure class="tall"><img src="../screenshots/04b-results-verify.png" alt="Needs checks">
+    <ol class="callouts"><li><b class="n">4</b>Open questions: must-haves the provider has not confirmed. These become questions in the request. Incomplete prices keep their unknown bounds.</li>
+      <li><b class="n">5</b>Data warnings: stale availability, an old profile check, self-reported accreditation. Mavi Kıyı, with almost no data, scores 12%.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">4.5</span>Provider detail: every rule, applied</h3>
+  <figure class="tall"><img src="../screenshots/05-offer-detail.png" alt="Offer detail">
+    <ol class="callouts"><li><b class="n">1</b>The verdict, in plain words, and the score breakdown (95 of 100 points).</li>
+      <li><b class="n">2</b>Every must-have and preference rule, with the points each one earned.</li>
+      <li><b class="n">3</b>Data quality: a list of every warning or conflict. This provider has none.</li>
+      <li><b class="n">4</b>Sending a request needs an account. The search itself stays anonymous.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">4.6</span>Create an account or sign in</h3>
+  <div class="two">
+    <figure><img src="../screenshots/06-signup.png" alt="Sign up">
+      <ol class="callouts"><li><b class="n">1</b>Name, email and password, plus an acknowledgement that MedSpan is not medical advice.</li><li><b class="n">2</b>Show or hide the password.</li></ol></figure>
+    <figure><img src="../screenshots/07-login.png" alt="Sign in">
+      <ol class="callouts"><li><b class="n">1</b>Patients sign in with their email.</li><li><b class="n">2</b>Hospital and MedSpan staff are pointed to the console; their accounts are refused here.</li></ol></figure>
+  </div>
+  <h3><span class="step-no">4.7</span>Send a request</h3>
+  <figure class="request-figure"><img src="../screenshots/10-request-form.png" alt="Request form">
+    <ol class="callouts"><li><b class="n">1</b>Signed in, the patient writes a message and gives consent to share it with this provider only. Open questions are attached automatically.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">4.8</span>My requests: the patient portal</h3>
+  <figure class="tall"><img src="../screenshots/08-portal.png" alt="Portal">
+    <ol class="callouts"><li><b class="n">1</b>A red badge in the header counts provider updates the patient hasn't seen yet.</li>
+      <li><b class="n">2</b>Summary: requests sent, still open, new updates and replies.</li>
+      <li><b class="n">3</b>Requests with unseen provider activity are marked "New update".</li>
+      <li><b class="n">4</b>Progress in four steps: sent → viewed → replied → assessment offered.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">4.9</span>Following a single request</h3>
+  <figure class="tall"><img src="../screenshots/09-status.png" alt="Request status">
+    <ol class="callouts"><li><b class="n">1</b>A banner shows what changed since the patient last looked. Opening the page marks the update as seen.</li>
+      <li><b class="n">2</b>Progress tracker and current status.</li>
+      <li><b class="n">3</b>The provider's reply.</li>
+      <li><b class="n">4</b>Full activity history: when the provider opened, replied and changed the status.</li></ol>
+    <figcaption>This page is private: only the patient who sent the request (or MedSpan staff) can open it.</figcaption></figure>
+</section>
+
+<!-- Provider console -->
+<section>
+  <h2>5. Provider console</h2>
+  <p>Hospital staff sign in at <code>/admin/</code>. Everything they see is limited to their own hospital: the dashboard, requests, capacity and profile.</p>
+  <h3><span class="step-no">5.1</span>Provider dashboard</h3>
+  <figure class="tall"><img src="../screenshots/11-provider-dashboard.png" alt="Provider dashboard">
+    <ol class="callouts"><li><b class="n">1</b>Key numbers: new requests, requests awaiting a reply, volume, and median time to first response.</li>
+      <li><b class="n">2</b>To-do list: what needs action now, each with a direct link.</li>
+      <li><b class="n">3</b>Profile health: how complete the hospital's data is. Anything missing is shown to patients as unknown.</li>
+      <li><b class="n">4</b>Published capacity: slots, earliest date, and how recently availability was confirmed.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">5.2</span>Answering a request</h3>
+  <figure><img src="../screenshots/12-provider-reply.png" alt="Reply to request">
+    <ol class="callouts"><li><b class="n">1</b>Status: the patient sees it immediately in their portal.</li>
+      <li><b class="n">2</b>Reply: shown on the patient's request page. An email is sent too (printed to the console in this prototype).</li></ol>
+    <figcaption>Below the reply, the console shows the patient's message, the anonymous care need, the match explanation exactly as the patient saw it, and the audit trail. Opening a new request automatically marks it as "Viewed by provider".</figcaption></figure>
+  <h3><span class="step-no">5.3</span>Publishing capacity</h3>
+  <figure class="tall"><img src="../screenshots/13-provider-offer.png" alt="Capacity offer">
+    <ol class="callouts"><li><b class="n">1</b>Open slots, earliest date and status. Saving a change stamps today as the confirmation date, so the data stays fresh.</li>
+      <li><b class="n">2</b>Clinical capabilities: declare yes or no for each one; anything left out is unknown. Every field has help text explaining what patients will see.</li></ol></figure>
+</section>
+
+<!-- Staff -->
+<section>
+  <h2>6. MedSpan staff console</h2>
+  <h3><span class="step-no">6.1</span>Operations dashboard</h3>
+  <figure class="tall"><img src="../screenshots/14-admin-dashboard.png" alt="MedSpan dashboard">
+    <ol class="callouts"><li><b class="n">1</b>Pilot health: providers, published offers, request volume, and response time, with requests unopened for over 48 hours flagged.</li>
+      <li><b class="n">2</b>Verification queue: self-reported or expired accreditations, profiles not verified recently, and stale availability.</li>
+      <li><b class="n">3</b>Requests by status across all providers.</li>
+      <li><b class="n">4</b>Live activity feed of everything that happens to requests.</li></ol></figure>
+</section>
+
+<section>
+  <h3><span class="step-no">6.2</span>Verifying a provider</h3>
+  <figure class="tall"><img src="../screenshots/15-admin-verify.png" alt="Verify provider">
+    <ol class="callouts"><li><b class="n">1</b>Profile verification date. Only MedSpan staff can set it, and the "Mark profile verified today" action opens a confirmation page before updating the date.</li>
+      <li><b class="n">2</b>Accreditations: only MedSpan can mark them verified. Provider changes to the body, expiry or evidence reset verification until MedSpan checks again.</li></ol></figure>
+</section>
+
+<!-- Matching -->
+<section>
+  <h2>7. How matching works</h2>
+  <p>Matching is deterministic and rule-based. The same input always gives the same result, and every result can be explained.</p>
+  <h3>Step 1 · Must-haves (hard filters)</h3>
+  <table>
+    <tr><th>Rule</th><th>Pass</th><th>Fail → excluded</th><th>Unknown → needs checks</th></tr>
+    <tr><td>Procedure offered and published</td><td>Offered</td><td>Not offered or paused</td><td>—</td></tr>
+    <tr><td>Each clinical need (e.g. blood thinners)</td><td>Declared yes</td><td>Declared no</td><td>Not declared</td></tr>
+    <tr><td>Open capacity</td><td>Slots &gt; 0</td><td>0 slots</td><td>Not stated</td></tr>
+    <tr><td>Treatment by the patient's deadline*</td><td>Earliest date before it</td><td>After it</td><td>Date unknown</td></tr>
+    <tr><td>Maximum travel distance*</td><td>Within it</td><td>Beyond it</td><td>—</td></tr>
+    <tr><td>Strict budget*</td><td>Known minimum or maximum within it</td><td>Known minimum above it</td><td>No bound proves it</td></tr>
+  </table>
+  <p class="muted">* Only checked when the patient sets it.</p>
+  <h3>Step 2 · Preferences (ranking)</h3>
+  <table>
+    <tr><th>Preference</th><th>Points</th><th>Full points when…</th></tr>
+    <tr><td>Price</td><td>25</td><td>The whole price range is within budget (partial if the range straddles it)</td></tr>
+    <tr><td>Language</td><td>20</td><td>Staff speak one of the patient's languages</td></tr>
+    <tr><td>Waiting time</td><td>20</td><td>Earliest date within 30 days of the patient being ready (0 points at 120 days)</td></tr>
+    <tr><td>Verified accreditation</td><td>20</td><td>At least one accreditation is verified and in date (10 points if only self-reported)</td></tr>
+    <tr><td>Distance</td><td>15</td><td>Within 500 km (0 points at 3,000 km or the patient's limit)</td></tr>
+  </table>
+  <p>Budget and language are optional; waiting time, accreditation and distance are default ranking criteria. <b>Unknown outcomes earn 0 points but still count in the total.</b> Missing price bounds stay unknown and are shown as From or Up to. A known upper price can prove budget fit; an unknown upper price cannot earn full price points.</p>
+  <h3>Step 3 · Data-quality flags</h3>
+  <p><span class="tag t-amber">Warning</span> Availability not confirmed for 30 days; profile not verified for 180 days; self-reported or expired accreditation. <span class="tag t-red">Conflict</span> Earliest date in the past; minimum price above maximum; accreditation marked verified but expired. Conflicting values are treated as unknown.</p>
+</section>
+
+<!-- Lifecycle -->
+<section>
+  <h2>8. Request lifecycle and notifications</h2>
+  <table>
+    <tr><th>Status</th><th>Set by</th><th>Patient sees</th></tr>
+    <tr><td><span class="tag t-blue">Sent</span></td><td>Patient sends the request</td><td>Step 1 of 4; "waiting for the provider to open it"</td></tr>
+    <tr><td><span class="tag t-blue">Viewed by provider</span></td><td>Automatically, when provider staff open it</td><td>Step 2; a "New update" badge</td></tr>
+    <tr><td><span class="tag t-amber">Provider needs more information</span></td><td>Provider</td><td>Step 3, plus the reply</td></tr>
+    <tr><td><span class="tag t-green">Remote assessment offered</span></td><td>Provider</td><td>Step 4, plus the reply</td></tr>
+    <tr><td><span class="tag t-red">Provider declined</span> / Closed</td><td>Provider</td><td>The final reply; the request is no longer open</td></tr>
+  </table>
+  <div class="two">
+    <div>
+      <h3>How the patient is told</h3>
+      <ul><li>A red badge in the header with the number of unseen updates</li><li>"New update" on the request in My requests</li><li>A banner on the request page until it is viewed</li><li>An email for each status change or reply (printed to the server console in this prototype)</li></ul>
+    </div>
+    <div>
+      <h3>What is recorded</h3>
+      <ul><li>An append-only audit event for every action, with who did it and when</li><li>A snapshot of the match exactly as the patient saw it when sending</li><li>When the provider was last active and when the patient last looked</li></ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:16pt">9. Two-minute demo script</h2>
+  <table>
+    <tr><th style="width:8%">#</th><th>Do this</th><th>Point out</th></tr>
+    <tr><td>1</td><td>On the home page, choose <b>Find potential matches</b>. Select United Kingdom, blood thinners, English and a 13,000 budget, then submit</td><td>The loading state, three result groups and reasons behind each score</td></tr>
+    <tr><td>2</td><td>Open <b>Hospital Sierra Clara</b> in "needs checks"</td><td>The open question about blood thinners and the stale-data flags</td></tr>
+    <tr><td>3</td><td>Open <b>Clínica Atlântica</b>, sign in as <code>amelia@example.org</code>, write a synthetic message, give consent and send</td><td>Rule explanations and consent before sharing with this provider</td></tr>
+    <tr><td>4</td><td>Go to <b>My requests</b></td><td>The badge, "New update", progress bars and replies</td></tr>
+    <tr><td>5</td><td>In another browser, sign in to <code>/admin/</code> as <code>providera</code></td><td>The provider dashboard: to-dos, profile health, a request over 48 hours old</td></tr>
+    <tr><td>6</td><td>Open Amelia's newest request, reply, set "Remote assessment offered" and save</td><td>The activity history and saved reply. Email is simulated; console output is visible during a local run</td></tr>
+    <tr><td>7</td><td>Return to Amelia's patient browser and refresh <b>My requests</b></td><td>Open the request to see the provider's reply and status</td></tr>
+    <tr><td>8</td><td>Sign in to the console as <code>admin</code></td><td>The verification queue and the pilot-wide view</td></tr>
+  </table>
+</section>
+
+<!-- Requirements -->
+<section>
+  <h2>10. How the brief is covered</h2>
+  <table>
+    <tr><th style="width:34%">Requirement in the case study</th><th>Where it is in the prototype</th></tr>
+    <tr><td>Provider A plus at least one other provider, with specialty, location, languages, accreditation, cost, availability and last-verification date</td><td>Six providers with all of these fields; profile and availability dates are shown everywhere (§3, §4.5)</td></tr>
+    <tr><td>Data model for unknown, incomplete or unverified information</td><td>Blank means unknown; capabilities can be yes, no or unknown; accreditations can be verified, self-reported or expired; every confirmation is dated (§7)</td></tr>
+    <tr><td>A demand journey, with clear users and goals</td><td>Patient or referrer discovers published capacity and requests information (§4)</td></tr>
+    <tr><td>Matching that separates mandatory requirements from preferences</td><td>Hard filters lead to excluded or needs checks; preferences add points (§7)</td></tr>
+    <tr><td>Handling missing data, conflicts and unsuitable candidates</td><td>Unknown leads to "needs checks", conflicts are flagged and treated as unknown, excluded providers are listed with reasons (§4.4)</td></tr>
+    <tr><td>Not a clinical recommendation or confirmed appointment</td><td>Banners on every results and request page; the lifecycle stops at "assessment offered" (§8)</td></tr>
+    <tr><td>A sensible next step, which can be simulated</td><td>A real request with consent, a provider console, replies, statuses and simulated email (§4.7, §5.2)</td></tr>
+    <tr><td>Trust and data quality made visible</td><td>Flags, verification badges, the verification queue and profile health (§5.1, §6)</td></tr>
+    <tr><td>Security, privacy and access control</td><td>Separate patient and staff sign-in, per-provider scoping, private request pages, consent, an audit trail, and production HTTPS settings</td></tr>
+    <tr><td>Technical note, risks and the 90-day plan</td><td>docs/technical-note.html, including an architecture diagram</td></tr>
+    <tr><td>Optional waiting-list overflow use case</td><td>Discussed in the technical note; deliberately not built</td></tr>
+  </table>
+
+</section>
+
+<section>
+  <h2>11. Limits and next steps</h2>
+  <div class="two">
+    <div><h3>Simulated or left out</h3><ul><li>Email delivery (printed to the console); opening a request updates the portal only</li><li>Password reset and email verification; patient replies and historical provider reply text</li><li>Secure upload of medical documents</li><li>Payments, translation, live exchange rates</li><li>Procedures other than knee and hip replacement</li></ul></div>
+    <div><h3>Next 90 days</h3><ul><li>Pilot with Provider A and one or two others</li><li>Real email, MFA for staff, and an invite flow for providers</li><li>Secure document hand-off to providers</li><li>Evaluate direct referrals only if pilot evidence supports expansion</li><li>Security review before any real patient data</li></ul></div>
+  </div>
+</section>
+
+
+<section class="compliance">
+  <h2>12. Compliance and certification</h2>
+  <p>This overview assumes an EU/UK discovery and enquiry service. Requirements depend on countries served, data flows, contracts and intended clinical use. Confirm applicability with qualified privacy and regulatory advisers before a real pilot.</p>
+  <table>
+    <thead><tr><th style="width:27%">Area and status</th><th>What MedSpan should plan for</th></tr></thead>
+    <tbody>
+      <tr><td><b>GDPR / UK GDPR</b><br>Legal duties where applicable</td><td>Health information is special-category data: establish both an Article 6 lawful basis and an Article 9 condition. The enquiry consent checkbox alone is insufficient. Define controller/processor roles and contracts, privacy notices, rights, retention, security, incident response and cross-border transfer safeguards. Assess DPIA and data protection officer requirements; complete a DPIA before processing likely to create high risks, including large-scale health data. Local health-data rules may add duties. [1]</td></tr>
+      <tr><td><b>Medical-device regulation</b><br>Depends on intended use</td><td>Assess the clinical filters, matching outputs and product claims before launch. Administrative discovery is not automatically a medical device; software intended to inform diagnosis or treatment may be. Document the EU MDR / UK assessment and reassess feature changes. If qualified, follow the applicable classification, evidence, quality, registration and conformity-assessment route, including CE marking for the EU. A disclaimer alone does not establish exemption. [2]</td></tr>
+      <tr><td><b>ISO/IEC 27001 and 27701</b><br>Assurance options</td><td>27001 covers an information security management system; 27701 covers privacy management. Certification can support hospital due diligence and may be required by buyers. It is not a universal legal requirement, medical-device approval or proof of GDPR compliance. Scope must cover the relevant service and operations. [3]</td></tr>
+      <tr><td><b>NHS England deployment</b><br>Conditional assurance</td><td>Confirm the buyer's Digital Technology Assessment Criteria (DTAC) assessment and Data Security and Protection Toolkit (DSPT) requirements, including clinical safety and security evidence as applicable. These procurement and assurance processes are distinct from ISO certification or medical-device approval. [4]</td></tr>
+      <tr><td><b>US HIPAA</b><br>Only if US scope triggers it</td><td>HIPAA does not automatically cover every health app. Assess covered-entity/business-associate status, protected health information, agreements and safeguards if working with US regulated healthcare organizations. HHS does not recognize private Security Rule certifications as proof of compliance. Other US laws may still apply. [5]</td></tr>
+    </tbody>
+  </table>
+  <div class="callbox"><b>Current status:</b> synthetic-data prototype; no certification, regulatory approval or compliance assessment is claimed. Before real patient data, confirm markets and intended use, map data and responsibilities, complete required assessments and agreements, then verify controls and partner acceptance. Hospital accreditation does not certify this application.</div>
+  <p class="muted" style="font-size:8.5pt"><b>Official references</b><br>
+  [1] <a href="https://europa.eu/youreurope/business/governance-and-sustainability/digital-and-data-compliance/data-protection-gdpr/index_en.htm">EU: GDPR duties</a>; <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/legitimate-interests/when-can-we-rely-on-legitimate-interests/">ICO: special-category conditions</a>.<br>
+  [2] <a href="https://health.ec.europa.eu/system/files/2025-06/mdcg_2019_11_en.pdf">EU: MDCG 2019-11 rev.1</a>; <a href="https://www.gov.uk/government/publications/medical-devices-software-applications-apps">MHRA: software and apps</a>.<br>
+  [3] ISO: <a href="https://www.iso.org/standard/27001">27001</a>, <a href="https://www.iso.org/standard/27701">27701</a>, <a href="https://www.iso.org/management-system-standards.html">certification status</a>.<br>
+  [4] <a href="https://digital.nhs.uk/cyber-and-data-security/guidance-and-resources/data-security-and-protection-toolkit-assessment-guides/guide-10---accountable-suppliers/your-suppliers-and-contracts">NHS England: supplier and contract assurance</a>.<br>
+  [5] HHS: <a href="https://www.hhs.gov/hipaa/for-professionals/covered-entities/index.html">HIPAA scope and agreements</a>; <a href="https://www.hhs.gov/hipaa/for-professionals/faq/are-we-required-to-certify-our-organizations-compliance-with-the-standards/index.html">certification limitations</a>.</p>
+</section>
+
+<section class="market">
+  <h2>13. Competitor comparison</h2>
+  <p>International treatment discovery, price comparison and patient enquiries are an established product category. The services below overlap with MedSpan's current journey; discovery and enquiry alone are not a unique proposition.</p>
+  <table>
+    <thead><tr><th style="width:19%">Product / source</th><th style="width:43%">Publicly described functionality</th><th>Relationship to MedSpan</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://us-uk.bookimed.com/about/"><b>Bookimed</b></a></td><td>Overseas clinic selection, doctor and price comparisons, case enquiries, booking and travel support through medical coordinators.</td><td>Strong overlap in discovery and enquiries; its described service extends into human coordination and travel assistance.</td></tr>
+      <tr><td><a href="https://www.qunomedical.com/en"><b>Qunomedical</b></a></td><td>Doctor and clinic discovery at home or abroad, assessments and personal support, including orthopaedics. Also advertises Qunosuite patient management software.</td><td>Benchmark for assisted patient journeys and provider operations. A provider console alone is not a differentiator.</td></tr>
+      <tr><td><a href="https://www.lyfboat.com/"><b>Lyfboat</b></a></td><td>Hospital and doctor comparisons using prices, reviews, qualifications and facilities; opinions and patient assistance. Includes knee and hip replacement.</td><td>Close overlap with MedSpan's procedure-led comparison and treatment enquiry use case.</td></tr>
+      <tr><td><a href="https://www.whatclinic.com/"><b>WhatClinic</b></a></td><td>Clinic search by treatment and location, with pricing, availability, reviews and booking/contact journeys.</td><td>Broad clinic discovery benchmark. Availability information by itself is not a unique claim.</td></tr>
+      <tr><td><a href="https://www.mymeditravel.com/"><b>MyMediTravel</b></a></td><td>International procedure and clinic search, price and review comparisons, quote requests and clinic participation.</td><td>Similar marketplace and enquiry workflow across a broader treatment and destination catalogue.</td></tr>
+      <tr><td><a href="https://sylkhealth.com/"><b>Sylk Health</b></a></td><td>Provider-listed overseas procedure prices, hospital comparisons and direct consultation requests. Knee and hip replacement are featured.</td><td>Particularly close public-facing concept. Operating scale and actual provider delivery were not independently verified.</td></tr>
+    </tbody>
+  </table>
+  <h3>Adjacent referral model</h3>
+  <p><a href="https://www.libamed.com/en"><b>LibaMed</b></a> describes clinician-led international referrals to a named specialist, with patient consent and a structured summary returned to UK care. It is a useful benchmark if MedSpan later develops clinical referral and continuity-of-care workflows; those are outside the current discovery-and-enquiry prototype.</p>
+  <div class="callbox"><b>Research boundary:</b> official public websites were reviewed; product names above link to the sources. Features are based on those sites' descriptions. No private portals, clinical outcomes, certifications or service delivery were independently tested. A feature not visible publicly must not be treated as absent.</div>
+</section>
+
+<section class="market">
+  <h2>14. How MedSpan can stand out</h2>
+  <div class="callbox"><b>Recommended positioning:</b> an elective-care discovery and enquiry platform with clear match explanations and provider-published capacity with visible confirmation dates.</div>
+  <p>Start with a small European knee-replacement pilot. Test whether patients can understand their options and unanswered questions before contacting a provider, and whether providers can assess enquiries with fewer clarification exchanges. These are intended benefits to test, not results already achieved.</p>
+  <table>
+    <thead><tr><th style="width:23%">Focus</th><th style="width:38%">Already in the prototype</th><th>How to strengthen and validate it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Capacity with visible freshness</b></td><td>Providers publish capacity and availability confirmation dates; stale or missing information is flagged.</td><td>Agree a refresh cadence with pilot providers. Measure how often published slots are reconfirmed when an enquiry arrives. Live hospital scheduling integration is future work.</td></tr>
+      <tr><td><b>Explainable matching</b></td><td>Mandatory requirements are separated from preferences, with rule-level reasons for potential matches, checks and exclusions.</td><td>Test whether users can explain why a provider appeared and what still needs confirmation. Keep clinical suitability decisions with the receiving clinical team.</td></tr>
+      <tr><td><b>Honest treatment of uncertainty</b></td><td>Unknown, stale and conflicting information is visible; missing data does not silently become a confirmed match.</td><td>Make provider confirmation part of pilot operations. Track unresolved questions and discrepancies between listed and confirmed information.</td></tr>
+      <tr><td><b>Accountable enquiry follow-up</b></td><td>Consent-based requests, provider-scoped access, replies and status updates connect to a private patient portal.</td><td>Agree response expectations and measure response times and unanswered requests. Real email delivery, secure document exchange and deeper referral workflows remain future work.</td></tr>
+      <tr><td><b>A focused provider network</b></td><td>Knee and hip replacement flows use fictional providers and synthetic data.</td><td>Validate one procedure and a small provider group before expanding. Test whether data freshness and clear explanations improve useful enquiry handling; no outcome improvement is yet established.</td></tr>
+    </tbody>
+  </table>
+  <h3>What to demonstrate to the client</h3>
+  <p>Show one well-documented potential match, one case needing checks and one exclusion. Open the rule explanations and freshness dates, send a synthetic enquiry, reply through the provider console, then show the patient status update. This demonstrates the existing workflow without promising confirmed availability or treatment.</p>
+  <h3>The next decision</h3>
+  <p>Agree the initial patient group and countries, choose a pilot sponsor, and invite Provider A and one or two partners to confirm how they will maintain capacity and respond to enquiries. Before kickoff, agree who funds the pilot, what each partner contributes and how success will be measured. These decisions are still open.</p>
+  <div class="callbox warn"><b>Claims to avoid:</b> exclusive features, live or guaranteed capacity, clinical suitability, superior outcomes, certification or production readiness. The proposed advantage is the combination of focused capacity data, clear reasoning and enquiry follow-up; it is a positioning hypothesis, not a verified competitor gap.</div>
+</section>
+
+<section class="market" id="demo-access">
+  <h2>15. Demo links and accounts</h2>
+  <p>Open the patient site at <code>http://127.0.0.1:8000/</code> or the staff console at <code>/admin/</code>. Set each password interactively with <code>python manage.py changepassword USERNAME</code> after seeding.</p>
+  <p>Use amelia@example.org for the patient journey, providera for Provider A and admin for the staff console.</p>
+</section>
+
+</body>
+</html>

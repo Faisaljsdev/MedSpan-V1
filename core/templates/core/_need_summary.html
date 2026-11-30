@@ -1,0 +1,10 @@
+<div class="need-summary">
+  <div><span class="k">Procedure</span><span class="v">{{ summary.procedure }}</span></div>
+  <div><span class="k">From</span><span class="v">{{ summary.home }}</span></div>
+  <div><span class="k">Ready</span><span class="v">{{ need.available_from|date:"j M Y"|default:"Now" }}</span></div>
+  {% if need.needed_by %}<div><span class="k">Needed by</span><span class="v">{{ need.needed_by|date:"j M Y" }}</span></div>{% endif %}
+  {% if need.max_travel_km %}<div><span class="k">Max travel</span><span class="v">{{ need.max_travel_km }} km</span></div>{% endif %}
+  {% if need.budget_eur %}<div><span class="k">Budget</span><span class="v">€{{ need.budget_eur }}{% if need.budget_is_hard %} (strict){% endif %}</span></div>{% endif %}
+  {% if summary.languages %}<div><span class="k">Languages</span><span class="v">{{ summary.languages }}</span></div>{% endif %}
+  {% if summary.capabilities %}<div><span class="k">Must-haves</span><span class="v">{{ summary.capabilities|join:", " }}</span></div>{% endif %}
+</div>

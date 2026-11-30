@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% block title %}Describe the care need{% endblock %}
+{% block body_class %}search-page{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Describe the care need</h1>
+  <p class="muted">Search is anonymous. Nothing identifies the patient until you choose to contact a provider.</p>
+</div>
+
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <fieldset>
+    <legend>The basics</legend>
+    <div class="grid-2">
+      {% include "core/_field.html" with field=form.submitted_by %}
+      {% include "core/_field.html" with field=form.procedure %}
+      {% include "core/_field.html" with field=form.home_country %}
+      {% include "core/_field.html" with field=form.available_from %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Must-haves <span class="tag tag-hard">Hard filters</span></legend>
+    <p class="help">Providers that clearly fail one of these are excluded. If a provider has not said, it is kept but marked “needs checks”.</p>
+    <div class="grid-2">
+      {% include "core/_field.html" with field=form.needed_by %}
+      {% include "core/_field.html" with field=form.max_travel_km %}
+    </div>
+    {% include "core/_field.html" with field=form.required_capabilities wide=True %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Preferences <span class="tag tag-pref">Used for ranking</span></legend>
+    <div class="grid-2">
+      <div>
+        {% include "core/_field.html" with field=form.budget_eur %}
+        {% include "core/_field.html" with field=form.budget_is_hard %}
+      </div>
+      {% include "core/_field.html" with field=form.languages %}
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg">Find potential matches</button>
+  </div>
+</form>
+{% endblock %}

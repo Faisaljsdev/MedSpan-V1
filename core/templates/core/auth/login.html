@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-side">
+    <p class="eyebrow">Patients and referrers</p>
+    <h1>Welcome back</h1>
+    <p class="lead">Sign in to follow your requests, see when a provider has looked at them and read their replies.</p>
+    <ul class="ticks">
+      <li>Searching stays anonymous, with no account needed</li>
+      <li>Your details go only to providers you choose to contact</li>
+      <li>See every status change as it happens</li>
+    </ul>
+  </div>
+  <div class="card auth-card">
+    <h2>Sign in</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|join:" " }}{% if "provider console" in form.non_field_errors.0 %} <a href="{% url 'admin:login' %}">Go to the console</a>{% endif %}</div>{% endif %}
+      {% include "core/_field.html" with field=form.username %}
+      {% include "core/_field.html" with field=form.password %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary btn-block btn-lg" type="submit" data-loading="Signing in…">Sign in</button>
+    </form>
+    <p class="auth-switch">New to MedSpan? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+    <p class="auth-switch muted small">Hospital or MedSpan staff? <a href="{% url 'admin:login' %}">Sign in to the provider console</a></p>
+  </div>
+</div>
+{% endblock %}
